@@ -28,6 +28,10 @@ How each protection actually works, and why. See [Configuration](Configuration) 
 - [Chat Link/Command Guard](#chat-linkcommand-guard)
 - [Account Manager](#account-manager)
 - [Telemetry Blocking](#telemetry-blocking)
+- [Trusted Skin/Cape Texture Hosts](#trusted-skincape-texture-hosts)
+- [Streamer Mode](#streamer-mode)
+- [Game Connection Proxy](#game-connection-proxy)
+- [Cloudflare Ping Relay](#cloudflare-ping-relay)
 - [ExploitPreventer Compatibility](#exploitpreventer-compatibility)
 
 ---
@@ -286,6 +290,47 @@ OpSec Enhanced additions on top of this: saved session/refresh tokens are AES-25
 ## Telemetry Blocking
 
 From [No Chat Reports](https://modrinth.com/mod/no-chat-reports). Minecraft collects and sends telemetry data to Mojang, including game events and player actions, performance metrics, client configuration, and usage statistics. OpSec blocks telemetry sending to Mojang when enabled. Does not affect gameplay.
+
+---
+
+## Trusted Skin/Cape Texture Hosts
+
+A malicious server can push a player-list entry, a skull block, or (MC 26.x) a Mannequin NPC whose skin/cape texture URL points anywhere — not just Mojang's own CDN. The client fetches that URL the moment it tries to render the texture, with no interaction required, leaking your IP to whatever host the URL names. See [#12/#13/#14](https://github.com/SU4G3/OpSec-Enhanced/issues/12).
+
+OpSec rejects any skin/cape texture fetch whose URL doesn't point at `textures.minecraft.net`, unless the texture is already cached locally (a cache hit never touches the network, so it's always allowed regardless of host). On by default, no setting — this is a straightforward security fix with no privacy/functionality trade-off.
+
+---
+
+## Streamer Mode
+
+Purely visual, on-screen redaction for content creators — it doesn't change anything sent to the server (that's already covered by the rest of the mod), only what's rendered on your own screen. Off by default, enable from the Misc tab.
+
+- **Hide Coordinates** — Replaces the F3 debug overlay's position group (world XYZ, block/chunk position, facing) with a placeholder. MC 1.21.11+ only — see [Known Issues](Known-Issues). Doesn't cover third-party debug-HUD mods (e.g. BetterF3) that read your position independently of vanilla's F3 overlay rather than through it — closing that would mean redacting raw text as it's drawn regardless of source, which risks false-positively blanking unrelated debug lines (FPS, memory, etc.), so it isn't attempted here.
+- **Mask Player Names** — Replaces every player's above-head nametag and tab-list entry with a placeholder, including your own. Two styles:
+  - **Hidden** — fixed `Player` placeholder
+  - **Glyphs** — pseudo-random CJK-style characters that rotate every few seconds, the same look as Hypixel's own nick-disguise, so a viewer can't read a stable fake name off a clip and treat it as an identity
+
+  Hooks the same `PlayerInfo.getTabListDisplayName()` field vanilla's own tab list checks before falling back to the raw profile name — third-party tab-list replacements (BetterTab and similar) read this exact field too, so the mask applies there as well, not just to vanilla's own rendering. Doesn't yet cover names baked into chat message text.
+
+---
+
+## Game Connection Proxy
+
+Routes the *actual multiplayer connection* — not just this mod's own outbound HTTP calls, which already thread a `Proxy` through — via a SOCKS5 or HTTP proxy you configure. See [#11](https://github.com/SU4G3/OpSec-Enhanced/issues/11).
+
+`Connection.connect(...)` builds its own raw Netty `Bootstrap`, bypassing `java.net`'s proxy selector entirely, so JVM flags like `-DsocksProxyHost` have zero effect on it. Minecraft's bundled `netty-handler` jar also excludes `io.netty.handler.proxy.*`, so both handshakes (SOCKS5 per RFC 1928/1929, and HTTP `CONNECT`) are implemented from scratch rather than relying on Netty's own proxy support. Vanilla's own pipeline construction, compression setup, and worker-group selection are left completely untouched — only the actual TCP dial target is swapped to the proxy, with the handshake handler prepended to the pipeline to tunnel to the real server transparently.
+
+Off by default — this is a real behavior change to the connection itself, not a passive redaction. Enable from the Protection tab (**Game Connection Proxy**: Off / SOCKS5 / HTTP), then **Configure Proxy...** for host/port/credentials.
+
+---
+
+## Cloudflare Ping Relay
+
+An optional backend for [Lazy Server List Ping](#lazy-server-list-ping). Instead of just skipping the automatic ping (and losing the MOTD/player-count preview for every saved server), this fetches the same status through a Cloudflare Worker you deploy yourself — the worker does the raw TCP server-list-ping handshake on your behalf and hands back only the parsed status JSON, so the target server never sees your real IP during the ping. See [#15](https://github.com/SU4G3/OpSec-Enhanced/issues/15).
+
+This is entirely optional and requires deploying your own worker — see **[Cloudflare Ping Relay Setup](Cloudflare-Ping-Relay-Setup)** for the step-by-step guide. Nobody but you runs the copy you deploy.
+
+Requires MC 1.20.6+ — see [Known Issues](Known-Issues). Enable **Lazy Server List Ping** first, then **Cloudflare Ping Relay**, then **Configure Ping Relay...** for your worker's URL.
 
 ---
 

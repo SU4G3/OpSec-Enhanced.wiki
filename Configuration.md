@@ -27,6 +27,8 @@ If settings are changed while connected to a server, it's recommended to reconne
 | **Scrub Pack Download Headers** | Enable/disable [neutralizing per-player pack-download headers](Feature-Details#scrub-pack-download-headers) (MC 1.20.3+, default: on) |
 | **Auto-Purge Pack Cache On Exit** | Enable/disable [wiping the pack cache on game close](Feature-Details#auto-purge-pack-cache-on-exit) (default: off) |
 | **Lazy Server List Ping** | Enable/disable [skipping the automatic multiplayer-list ping](Feature-Details#lazy-server-list-ping) (default: off) |
+| **Cloudflare Ping Relay** | Only shown while Lazy Server List Ping is on. Backs saved-server pings with a self-hosted [Cloudflare Worker relay](Feature-Details#cloudflare-ping-relay) instead of just skipping them (default: off) |
+| **Game Connection Proxy** | Route the actual multiplayer connection through **SOCKS5**, **HTTP**, or **Off** (default). See [Game Connection Proxy](Feature-Details#game-connection-proxy) |
 
 ## Whitelist Tab
 
@@ -50,6 +52,10 @@ When the whitelist is active (AUTO or CUSTOM), Client Spoofer is disabled — ex
 | **Log Detections** | Log all detection events to game log for transparency |
 | **Debug Alerts** | Show alerts for all probed keys, even unchanged ones |
 | **Debug Command** | Enable the `/opsec` debug command (off by default) — see [Debug Commands](Debug-Commands) |
+| **Streamer Mode** | Master switch for [Streamer Mode](Feature-Details#streamer-mode)'s on-screen redaction (default: off) |
+| **Hide Coordinates (F3)** | Replace the F3 position group with a placeholder (MC 1.21.11+ only, default: on) |
+| **Mask Player Names** | Replace every player's nametag/tab-list name, including your own (default: on) |
+| **Name Mask Style** | **Hidden** (fixed placeholder) or **Glyphs** (rotating, default) — see [Streamer Mode](Feature-Details#streamer-mode) |
 
 ## Accounts Tab
 

@@ -7,6 +7,7 @@ OpSec Enhanced is a client-side Minecraft mod (Fabric & NeoForge) that protects 
 - [Installation](Installation) - getting the mod running on Fabric or NeoForge
 - [Configuration](Configuration) - every setting in the OpSec settings menu, tab by tab
 - [Feature Details](Feature-Details) - how each protection actually works, and why
+- [Cloudflare Ping Relay Setup](Cloudflare-Ping-Relay-Setup) - deploying the optional ping relay worker
 - [Debug Commands](Debug-Commands) - the `/opsec` command reference
 - [Known Issues](Known-Issues) - documented gaps and platform-specific limitations
 - [Building From Source](Building-From-Source) - compiling Fabric and NeoForge builds yourself

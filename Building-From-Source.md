@@ -10,7 +10,7 @@
 1. **Clone the repository**
    ```bash
    git clone https://github.com/SU4G3/OpSec-Enhanced.git
-   cd OpSec
+   cd OpSec-Enhanced
    ```
 
 2. **Build all versions**

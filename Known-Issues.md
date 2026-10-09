@@ -19,6 +19,18 @@ MC 26.3 changed a lot at once (authlib 9.x→10.x, GLFW→SDL windowing, a resou
 - **Bypass Server Pack Requirement / Strip Mod Shader Overrides don't apply.** 26.3 replaced how server packs are opened internally (`openPrimary`/`openFull` → `openMetadata`/`openResources` returning a `Stream<PackResources>`) — a real architecture change, not a signature tweak, and not something to wrap correctly on a guess without a server actually pushing a pack to test against. Every other protection feature is unaffected.
 - **Account Import/Export uses a fixed file path instead of a native file picker** — 26.3 dropped the `lwjgl-tinyfd` module entirely (window backend moved to SDL). Import reads from, and Export writes to, `opsec-accounts-import.json` / `opsec-accounts-export.json` in your Minecraft config folder.
 
-## Known-Pack Filtering doesn't apply on NeoForge
+## Streamer Mode: Hide Coordinates only works on MC 1.21.11+
 
-Tracked as [#8](https://github.com/SU4G3/OpSec-Enhanced/issues/8) — not yet fixed, listing here for visibility. [Known-Pack Filtering](Feature-Details#known-pack-filtering) currently silently does nothing on any NeoForge build: the Fabric-specific detection it uses to check whether the known-packs hook is present never finds it on NeoForge, so the feature is a permanent no-op there with no warning shown. Every other protection feature is unaffected. Impact is narrow (it only covers mod-injected known-pack identifiers, a niche fingerprinting vector, and other protections like Channel Spoofing and Key Resolution Protection still work normally) but it's a real gap.
+(And only on NeoForge 1.21.11/26.2, not the 1.21.1 port.) The underlying `DebugEntryPosition` F3 entry doesn't exist before that version. It also only covers vanilla's own F3 overlay, not a third-party debug-HUD replacement (e.g. BetterF3) that reads your position independently of vanilla's F3 system rather than through it — see [Streamer Mode](Feature-Details#streamer-mode) for why that's a harder problem than a signature change.
+
+## Streamer Mode: Mask Player Names doesn't cover chat text
+
+Only the above-head nametag and tab list are replaced so far — a name baked into chat message text (e.g. `<Steve> hello`) isn't masked.
+
+## Cloudflare Ping Relay requires MC 1.20.6+
+
+`ServerStatusPinger.pingServer`'s callback shape on 1.20.1/1.20.2/1.20.4 isn't special-cased by the relay, so on those versions [Lazy Server List Ping](Feature-Details#lazy-server-list-ping) just blocks the automatic ping as before — see [Cloudflare Ping Relay](Cloudflare-Ping-Relay-Setup).
+
+## Cloudflare Ping Relay: some large servers block it
+
+Security-hardened public servers (e.g. Hypixel, 2b2t) commonly firewall off datacenter/cloud IP ranges, including Cloudflare's — pinging one of these through the relay fails with `"proxy request failed, cannot connect to the specified address"` even though the relay is working correctly. This is the target server's own anti-bot filtering, not a bug in the relay. Smaller/community servers that don't block cloud ranges work fine.
