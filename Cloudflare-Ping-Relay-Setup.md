@@ -6,7 +6,18 @@ This is entirely optional. Nobody but you runs the worker you deploy, so nobody 
 
 > **Requires Minecraft 1.20.6+.** See [Known Issues](Known-Issues) — `ServerStatusPinger`'s callback shape before that version isn't special-cased by the relay.
 
-## 1. Deploy your own worker
+## Option A: deploy from inside the mod (recommended, no CLI needed)
+
+1. Create a free [Cloudflare account](https://dash.cloudflare.com/sign-up) if you don't have one.
+2. Get an API token: dash.cloudflare.com → your profile icon (top right) → **My Profile** → **API Tokens** → **Create Token** → use the **Edit Cloudflare Workers** template → under "Account Resources" select your account → **Continue to summary** → **Create Token** → copy it (shown once).
+3. Get your Account ID: it's the first path segment after `dash.cloudflare.com/` in your browser's address bar while on the dashboard (a long hex string).
+4. In OpSec's settings → **Protection** tab → turn on **Lazy Server List Ping** → turn on **Cloudflare Ping Relay** → **Configure Ping Relay...** → paste the API token and Account ID under "Auto-deploy" → **Deploy Worker**.
+
+The mod uploads the worker, enables its `workers.dev` route, and fills in the URL for you — both toggles get switched on automatically on success. Neither the token nor the account ID is saved, only the resulting worker URL.
+
+> If this fails with a message about a missing `workers.dev` subdomain, your account doesn't have one registered yet — go to dash.cloudflare.com → Workers & Pages and set one up (one-time, free), then try again.
+
+## Option B: deploy manually with Wrangler
 
 The reference worker script lives in the mod's repository at [`cloudflare-worker/ping-relay.js`](https://github.com/SU4G3/OpSec-Enhanced/blob/main/cloudflare-worker/ping-relay.js), with a matching [`wrangler.toml`](https://github.com/SU4G3/OpSec-Enhanced/blob/main/cloudflare-worker/wrangler.toml).
 
@@ -24,16 +35,9 @@ The reference worker script lives in the mod's repository at [`cloudflare-worker
    ```bash
    wrangler deploy
    ```
-   Wrangler prints a URL like `https://opsec-ping-relay.<your-subdomain>.workers.dev` when it finishes — that's your relay URL. Keep it; you'll paste it into the mod next.
+   Wrangler prints a URL like `https://opsec-ping-relay.<your-subdomain>.workers.dev` when it finishes. In OpSec's settings → **Protection** tab → turn on **Lazy Server List Ping** → turn on **Cloudflare Ping Relay** → **Configure Ping Relay...** → paste that URL into the **Worker URL** field at the bottom → **Save**.
 
-## 2. Configure the mod
-
-1. Open OpSec's settings → **Protection** tab.
-2. Turn on **Lazy Server List Ping** (this is what stops the mod from auto-pinging every saved server directly in the first place).
-3. Turn on **Cloudflare Ping Relay**.
-4. Click **Configure Ping Relay...** and paste your worker URL (the full `https://...workers.dev` address — no `/ping` suffix, the mod appends that itself).
-
-Saved servers will now show live status again, routed through your worker.
+Either way, saved servers will now show live status again, routed through your worker.
 
 ## Limitations
 
@@ -41,6 +45,7 @@ Saved servers will now show live status again, routed through your worker.
 - The player-list hover tooltip isn't populated (MOTD, player count, and version still show correctly) — this trims a bit of per-version formatting complexity vanilla normally handles internally.
 - Cloudflare's free plan limits a Worker invocation to 10ms of CPU time and a handful of simultaneous TCP sockets; normally plenty for one-off status pings, but can be a bottleneck with a very large saved-server list refreshed all at once.
 - **Large, security-hardened servers (Hypixel, 2b2t, and similar) commonly firewall off datacenter/cloud IP ranges, including Cloudflare's.** Pinging one of these through the relay fails with `"proxy request failed, cannot connect to the specified address"` — this is the target server's own anti-bot filtering, not a bug in the relay. The relay itself works correctly for servers that don't block cloud ranges (which is most smaller/community servers).
+- **Option A's auto-deploy needs a `workers.dev` subdomain already registered on the account** — see the note under Option A above.
 
 ## Troubleshooting
 
