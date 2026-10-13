@@ -23,7 +23,7 @@ If settings are changed while connected to a server, it's recommended to reconne
 | **Disable Telemetry** | Enable/disable [telemetry blocking](Feature-Details#telemetry-blocking) |
 | **Command History Guard** | Enable/disable [command history redaction](Feature-Details#command-history-guard) (default: on) |
 | **Block Cookies** | Enable/disable [cookie blocking](Feature-Details#block-cookies) (MC 1.20.5+, default: on) |
-| **Client Information Normalizer** | Enable/disable [reporting a fixed common client info combo](Feature-Details#client-information-normalizer) (default: off) |
+| **Client Information Normalizer** | Enable/disable [reporting a fixed common client info combo](Feature-Details#client-information-normalizer) (default: on) |
 | **Scrub Pack Download Headers** | Enable/disable [neutralizing per-player pack-download headers](Feature-Details#scrub-pack-download-headers) (MC 1.20.3+, default: on) |
 | **Auto-Purge Pack Cache On Exit** | Enable/disable [wiping the pack cache on game close](Feature-Details#auto-purge-pack-cache-on-exit) (default: off) |
 | **Lazy Server List Ping** | Enable/disable [skipping the automatic multiplayer-list ping](Feature-Details#lazy-server-list-ping) (default: off) |
